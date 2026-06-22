@@ -41,6 +41,24 @@ except ImportError:
 
 APP_NAME = "Process & Service Trust Security Visualizer"
 
+THEME = {
+    "sidebar": "#2b2a33",
+    "workspace": "#1f1e25",
+    "grid": "#302f38",
+    "text": "#f3f1ec",
+    "muted": "#a7a3ae",
+    "border": "#34333c",
+    "card": "#2b2a33",
+    "hover": "#36343e",
+    "selected": "#41404a",
+    "primary": "#16151b",
+}
+
+FONT_TEXT = ("Segoe UI", 9)
+FONT_TITLE = ("Segoe UI Semibold", 12)
+FONT_SECTION = ("Segoe UI Semibold", 8)
+FONT_TABLE = ("Segoe UI", 9)
+
 def app_root() -> Path:
     """Return the directory used for app data when running as a script or packaged application."""
     if getattr(sys, "frozen", False):
@@ -320,80 +338,218 @@ class TrustVisualizerApp(tk.Tk):
     def _configure_theme(self) -> None:
         # Some Windows ttk themes partially ignore Treeview tag background colors.
         # The clam theme is more reliable for row level color coding.
+        self.configure(bg=THEME["workspace"])
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
 
+        self.option_add("*TCombobox*Listbox.background", THEME["primary"])
+        self.option_add("*TCombobox*Listbox.foreground", THEME["text"])
+        self.option_add("*TCombobox*Listbox.selectBackground", THEME["selected"])
+        self.option_add("*TCombobox*Listbox.selectForeground", THEME["text"])
+
+        style.configure(".", font=FONT_TEXT, background=THEME["card"], foreground=THEME["text"])
+        style.configure("App.TFrame", background=THEME["workspace"])
+        style.configure("Sidebar.TFrame", background=THEME["sidebar"])
+        style.configure("Card.TFrame", background=THEME["card"], bordercolor=THEME["border"], relief="solid", borderwidth=1)
+        style.configure("Flat.TFrame", background=THEME["card"])
+        style.configure("Status.TFrame", background=THEME["sidebar"])
+        style.configure("TLabel", background=THEME["card"], foreground=THEME["text"], font=FONT_TEXT)
+        style.configure("Sidebar.TLabel", background=THEME["sidebar"], foreground=THEME["text"], font=FONT_TEXT)
+        style.configure("Title.TLabel", background=THEME["card"], foreground=THEME["text"], font=FONT_TITLE)
+        style.configure("WorkspaceTitle.TLabel", background=THEME["workspace"], foreground=THEME["text"], font=FONT_TITLE)
+        style.configure("SidebarTitle.TLabel", background=THEME["sidebar"], foreground=THEME["text"], font=FONT_TITLE)
+        style.configure("Section.TLabel", background=THEME["card"], foreground=THEME["muted"], font=FONT_SECTION)
+        style.configure("SidebarSection.TLabel", background=THEME["sidebar"], foreground=THEME["muted"], font=FONT_SECTION)
+        style.configure(
+            "TButton",
+            font=FONT_TEXT,
+            padding=(10, 5),
+            background=THEME["hover"],
+            foreground=THEME["text"],
+            bordercolor=THEME["border"],
+            lightcolor=THEME["hover"],
+            darkcolor=THEME["hover"],
+            relief="flat",
+            focusthickness=0,
+        )
+        style.configure(
+            "Primary.TButton",
+            background=THEME["primary"],
+            foreground=THEME["text"],
+            bordercolor=THEME["primary"],
+            lightcolor=THEME["primary"],
+            darkcolor=THEME["primary"],
+        )
+        style.map(
+            "TButton",
+            background=[("active", THEME["selected"]), ("pressed", THEME["selected"])],
+            foreground=[("active", THEME["text"]), ("pressed", THEME["text"])],
+        )
+        style.map(
+            "Primary.TButton",
+            background=[("active", "#0f0e13"), ("pressed", "#0f0e13")],
+            foreground=[("active", THEME["text"]), ("pressed", THEME["text"])],
+        )
+        style.configure(
+            "TEntry",
+            fieldbackground=THEME["primary"],
+            background=THEME["primary"],
+            foreground=THEME["text"],
+            insertcolor=THEME["text"],
+            bordercolor=THEME["border"],
+            lightcolor=THEME["border"],
+            darkcolor=THEME["border"],
+            padding=(7, 5),
+            relief="flat",
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=THEME["primary"],
+            background=THEME["primary"],
+            foreground=THEME["text"],
+            arrowcolor=THEME["muted"],
+            bordercolor=THEME["border"],
+            lightcolor=THEME["border"],
+            darkcolor=THEME["border"],
+            padding=(7, 4),
+            relief="flat",
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", THEME["primary"])],
+            selectbackground=[("readonly", THEME["selected"])],
+            selectforeground=[("readonly", THEME["text"])],
+            foreground=[("readonly", THEME["text"])],
+        )
+        style.configure(
+            "Vertical.TScrollbar",
+            background=THEME["hover"],
+            troughcolor=THEME["primary"],
+            bordercolor=THEME["border"],
+            arrowcolor=THEME["muted"],
+            relief="flat",
+        )
+        style.configure(
+            "Horizontal.TScrollbar",
+            background=THEME["hover"],
+            troughcolor=THEME["primary"],
+            bordercolor=THEME["border"],
+            arrowcolor=THEME["muted"],
+            relief="flat",
+        )
         style.configure(
             "Treeview",
-            rowheight=26,
-            font=("Segoe UI", 10),
-            fieldbackground="white",
+            rowheight=24,
+            font=FONT_TABLE,
+            background=THEME["card"],
+            fieldbackground=THEME["card"],
+            foreground=THEME["text"],
+            bordercolor=THEME["border"],
+            lightcolor=THEME["border"],
+            darkcolor=THEME["border"],
+            relief="flat",
         )
         style.configure(
             "Treeview.Heading",
-            font=("Segoe UI", 10, "bold"),
+            font=FONT_SECTION,
+            background=THEME["hover"],
+            foreground=THEME["muted"],
+            bordercolor=THEME["border"],
+            relief="flat",
         )
         style.map(
             "Treeview",
-            background=[("selected", "#2f6fed")],
-            foreground=[("selected", "white")],
+            background=[("selected", THEME["selected"])],
+            foreground=[("selected", THEME["text"])],
         )
 
     def _build_ui(self) -> None:
-        self._build_top_bar()
         self._build_main_area()
         self._build_status_bar()
         self._apply_tree_tags()
 
     def _build_top_bar(self) -> None:
-        frame = ttk.Frame(self, padding=(10, 8))
-        frame.pack(side=tk.TOP, fill=tk.X)
-
-        ttk.Label(frame, text="Filter:").pack(side=tk.LEFT)
-        color_combo = ttk.Combobox(
-            frame,
-            textvariable=self.filter_color,
-            values=["all", "red", "yellow", "green"],
-            width=9,
-            state="readonly",
-        )
-        color_combo.pack(side=tk.LEFT, padx=(6, 12))
-        color_combo.bind("<<ComboboxSelected>>", lambda _e: self.apply_filters())
-
-        ttk.Label(frame, text="Type:").pack(side=tk.LEFT)
-        type_combo = ttk.Combobox(
-            frame,
-            textvariable=self.filter_type,
-            values=["all", "process", "service"],
-            width=10,
-            state="readonly",
-        )
-        type_combo.pack(side=tk.LEFT, padx=(6, 12))
-        type_combo.bind("<<ComboboxSelected>>", lambda _e: self.apply_filters())
-
-        ttk.Label(frame, text="Search:").pack(side=tk.LEFT)
-        search_entry = ttk.Entry(frame, textvariable=self.search_text, width=32)
-        search_entry.pack(side=tk.LEFT, padx=(6, 12))
-        search_entry.bind("<KeyRelease>", lambda _e: self.apply_filters())
-
-        ttk.Button(frame, text="Refresh Snapshot", command=self.refresh_snapshot).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frame, text="Trust Selected", command=self.trust_selected).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frame, text="Untrust Selected", command=self.untrust_selected).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frame, text="Copy Details", command=self.copy_selected_details).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frame, text="Search Online", command=self.search_selected_online).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frame, text="Export CSV", command=self.export_csv).pack(side=tk.LEFT, padx=4)
+        pass
 
     def _build_main_area(self) -> None:
-        paned = ttk.PanedWindow(self, orient=tk.HORIZONTAL)
-        paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 8))
+        shell = ttk.Frame(self, style="App.TFrame")
+        shell.pack(fill=tk.BOTH, expand=True)
 
-        left = ttk.Frame(paned)
-        right = ttk.Frame(paned)
-        paned.add(left, weight=4)
-        paned.add(right, weight=2)
+        sidebar = ttk.Frame(shell, width=322, style="Sidebar.TFrame", padding=(16, 16, 16, 12))
+        sidebar.pack(side=tk.LEFT, fill=tk.Y)
+        sidebar.pack_propagate(False)
+
+        workspace = tk.Frame(shell, bg=THEME["workspace"], bd=0, highlightthickness=0)
+        workspace.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self._add_workspace_grid(workspace)
+
+        ttk.Label(sidebar, text="Trust Visualizer", style="SidebarTitle.TLabel").pack(anchor=tk.W)
+        ttk.Label(
+            sidebar,
+            text="PROCESS AND SERVICE AUDIT",
+            style="SidebarSection.TLabel",
+        ).pack(anchor=tk.W, pady=(2, 22))
+
+        ttk.Label(sidebar, text="FILTERS", style="SidebarSection.TLabel").pack(anchor=tk.W)
+        filter_frame = ttk.Frame(sidebar, style="Sidebar.TFrame")
+        filter_frame.pack(fill=tk.X, pady=(8, 18))
+
+        ttk.Label(filter_frame, text="TRUST STATE", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(0, 4))
+        color_combo = ttk.Combobox(
+            filter_frame,
+            textvariable=self.filter_color,
+            values=["all", "red", "yellow", "green"],
+            state="readonly",
+        )
+        color_combo.pack(fill=tk.X, pady=(0, 10))
+        color_combo.bind("<<ComboboxSelected>>", lambda _e: self.apply_filters())
+
+        ttk.Label(filter_frame, text="ITEM TYPE", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(0, 4))
+        type_combo = ttk.Combobox(
+            filter_frame,
+            textvariable=self.filter_type,
+            values=["all", "process", "service"],
+            state="readonly",
+        )
+        type_combo.pack(fill=tk.X, pady=(0, 10))
+        type_combo.bind("<<ComboboxSelected>>", lambda _e: self.apply_filters())
+
+        ttk.Label(filter_frame, text="SEARCH", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(0, 4))
+        search_entry = ttk.Entry(filter_frame, textvariable=self.search_text)
+        search_entry.pack(fill=tk.X)
+        search_entry.bind("<KeyRelease>", lambda _e: self.apply_filters())
+
+        ttk.Label(sidebar, text="ACTIONS", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(6, 8))
+        actions = ttk.Frame(sidebar, style="Sidebar.TFrame")
+        actions.pack(fill=tk.X)
+        ttk.Button(actions, text="Refresh Snapshot", command=self.refresh_snapshot, style="Primary.TButton").pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(actions, text="Trust Selected", command=self.trust_selected).pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(actions, text="Untrust Selected", command=self.untrust_selected).pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(actions, text="Copy Details", command=self.copy_selected_details).pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(actions, text="Search Online", command=self.search_selected_online).pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(actions, text="Export CSV", command=self.export_csv).pack(fill=tk.X)
+
+        ttk.Label(sidebar, text="SUMMARY", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(24, 8))
+        counts = ttk.Frame(sidebar, style="Sidebar.TFrame")
+        counts.pack(fill=tk.X)
+        ttk.Label(counts, textvariable=self.red_count, style="Sidebar.TLabel").pack(anchor=tk.W, pady=2)
+        ttk.Label(counts, textvariable=self.yellow_count, style="Sidebar.TLabel").pack(anchor=tk.W, pady=2)
+        ttk.Label(counts, textvariable=self.green_count, style="Sidebar.TLabel").pack(anchor=tk.W, pady=2)
+
+        ttk.Label(sidebar, text="COLOR MEANING", style="SidebarSection.TLabel").pack(anchor=tk.W, pady=(24, 8))
+        ttk.Label(sidebar, text="RED: Unknown, review first.", style="Sidebar.TLabel", wraplength=280).pack(anchor=tk.W, pady=2)
+        ttk.Label(sidebar, text="YELLOW: Baseline Windows item.", style="Sidebar.TLabel", wraplength=280).pack(anchor=tk.W, pady=2)
+        ttk.Label(sidebar, text="GREEN: User trusted item.", style="Sidebar.TLabel", wraplength=280).pack(anchor=tk.W, pady=2)
+
+        content = workspace
+
+        ttk.Label(content, text="Inventory", style="WorkspaceTitle.TLabel").pack(anchor=tk.W, padx=18, pady=(16, 8))
+
+        table_card = ttk.Frame(content, style="Card.TFrame", padding=1)
+        table_card.pack(fill=tk.BOTH, expand=True, padx=18)
 
         columns = (
             "type",
@@ -404,8 +560,6 @@ class TrustVisualizerApp(tk.Tk):
             "identifier",
             "explanation",
         )
-        self.tree = ttk.Treeview(left, columns=columns, show="headings", selectmode="browse")
-
         headings = {
             "type": "Type",
             "name": "Name",
@@ -425,59 +579,91 @@ class TrustVisualizerApp(tk.Tk):
             "explanation": 420,
         }
 
+        self.tree = ttk.Treeview(table_card, columns=columns, show="headings", selectmode="browse")
         for col in columns:
-            self.tree.heading(col, text=headings[col], command=lambda c=col: self.sort_by(c))
+            self.tree.heading(col, text=headings[col].upper(), command=lambda c=col: self.sort_by(c))
             self.tree.column(col, width=widths[col], anchor=tk.W, stretch=True)
 
-        y_scroll = ttk.Scrollbar(left, orient=tk.VERTICAL, command=self.tree.yview)
-        x_scroll = ttk.Scrollbar(left, orient=tk.HORIZONTAL, command=self.tree.xview)
+        y_scroll = ttk.Scrollbar(table_card, orient=tk.VERTICAL, command=self.tree.yview)
+        x_scroll = ttk.Scrollbar(table_card, orient=tk.HORIZONTAL, command=self.tree.xview)
         self.tree.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
 
         self.tree.grid(row=0, column=0, sticky="nsew")
         y_scroll.grid(row=0, column=1, sticky="ns")
         x_scroll.grid(row=1, column=0, sticky="ew")
 
-        left.rowconfigure(0, weight=1)
-        left.columnconfigure(0, weight=1)
+        table_card.rowconfigure(0, weight=1)
+        table_card.columnconfigure(0, weight=1)
 
         self.tree.bind("<<TreeviewSelect>>", self.on_tree_select)
         self.tree.bind("<Double-1>", lambda _e: self.copy_selected_details())
 
-        ttk.Label(right, text="Selected Item Details", font=("Segoe UI", 12, "bold")).pack(anchor=tk.W, padx=10, pady=(8, 4))
+        details_card = ttk.Frame(content, style="Card.TFrame", padding=(12, 10))
+        details_card.pack(fill=tk.X, padx=18, pady=(12, 12))
 
-        self.detail_text = tk.Text(right, wrap=tk.WORD, height=24, padx=10, pady=10)
-        self.detail_text.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 8))
+        ttk.Label(details_card, text="Selected Item Details", style="Title.TLabel").pack(anchor=tk.W, pady=(0, 8))
+
+        self.detail_text = tk.Text(
+            details_card,
+            wrap=tk.WORD,
+            height=9,
+            padx=10,
+            pady=8,
+            bg=THEME["primary"],
+            fg=THEME["text"],
+            insertbackground=THEME["text"],
+            selectbackground=THEME["selected"],
+            selectforeground=THEME["text"],
+            relief=tk.FLAT,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=THEME["border"],
+            highlightcolor=THEME["border"],
+            font=FONT_TEXT,
+        )
+        self.detail_text.pack(fill=tk.X)
         self.detail_text.configure(state=tk.DISABLED)
 
-        button_frame = ttk.Frame(right, padding=(10, 0))
-        button_frame.pack(fill=tk.X)
+        button_frame = ttk.Frame(details_card, style="Flat.TFrame")
+        button_frame.pack(fill=tk.X, pady=(10, 0))
 
         ttk.Button(button_frame, text="Copy Name", command=lambda: self.copy_field("name")).pack(side=tk.LEFT, padx=(0, 6))
         ttk.Button(button_frame, text="Copy Path", command=lambda: self.copy_field("exe")).pack(side=tk.LEFT, padx=6)
         ttk.Button(button_frame, text="Compute SHA-256", command=self.compute_selected_hash).pack(side=tk.LEFT, padx=6)
 
-        legend = ttk.LabelFrame(right, text="Color Meaning", padding=10)
-        legend.pack(fill=tk.X, padx=10, pady=10)
+    def _add_workspace_grid(self, parent: tk.Frame) -> None:
+        canvas = tk.Canvas(
+            parent,
+            bg=THEME["workspace"],
+            bd=0,
+            highlightthickness=0,
+            takefocus=False,
+        )
+        canvas.place(relx=0, rely=0, relwidth=1, relheight=1)
 
-        ttk.Label(legend, text="RED: Unknown to local baseline and not trusted. Review first.").pack(anchor=tk.W)
-        ttk.Label(legend, text="YELLOW: Known normal Windows item, but not personally approved yet.").pack(anchor=tk.W)
-        ttk.Label(legend, text="GREEN: User trusted and saved to local trust database.").pack(anchor=tk.W)
+        def draw_grid(_event=None) -> None:
+            canvas.delete("grid")
+            width = canvas.winfo_width()
+            height = canvas.winfo_height()
+            spacing = 16
+            for x in range(0, width + spacing, spacing):
+                for y in range(0, height + spacing, spacing):
+                    canvas.create_oval(x, y, x + 1, y + 1, fill=THEME["grid"], outline="", tags="grid")
+
+        canvas.bind("<Configure>", draw_grid)
 
     def _build_status_bar(self) -> None:
-        frame = ttk.Frame(self, padding=(10, 4))
+        frame = ttk.Frame(self, padding=(338, 5, 12, 5), style="Status.TFrame")
         frame.pack(side=tk.BOTTOM, fill=tk.X)
 
-        ttk.Label(frame, textvariable=self.red_count).pack(side=tk.LEFT, padx=(0, 16))
-        ttk.Label(frame, textvariable=self.yellow_count).pack(side=tk.LEFT, padx=(0, 16))
-        ttk.Label(frame, textvariable=self.green_count).pack(side=tk.LEFT, padx=(0, 16))
-        ttk.Label(frame, textvariable=self.status_text).pack(side=tk.LEFT, padx=(12, 0))
+        ttk.Label(frame, textvariable=self.status_text, style="Sidebar.TLabel").pack(side=tk.LEFT)
 
     def _apply_tree_tags(self) -> None:
         # Row-level color coding. The trust state is shown by the entire row color,
         # not by a text label that says RED/YELLOW/GREEN.
-        self.tree.tag_configure("red", background="#ffb3b3", foreground="#111111")
-        self.tree.tag_configure("yellow", background="#fff0a6", foreground="#111111")
-        self.tree.tag_configure("green", background="#bff0bf", foreground="#111111")
+        self.tree.tag_configure("red", background="#c81e3a", foreground=THEME["text"])
+        self.tree.tag_configure("yellow", background="#ffff00", foreground=THEME["primary"])
+        self.tree.tag_configure("green", background="#1f6f3f", foreground=THEME["text"])
 
     def set_status(self, message: str) -> None:
         self.status_text.set(message)
@@ -770,12 +956,13 @@ class ReasonDialog(tk.Toplevel):
         self.title(title)
         self.geometry("520x180")
         self.resizable(False, False)
+        self.configure(bg=THEME["card"])
         self.result: Optional[str] = None
 
         self.transient(parent)
         self.grab_set()
 
-        frame = ttk.Frame(self, padding=12)
+        frame = ttk.Frame(self, padding=12, style="Card.TFrame")
         frame.pack(fill=tk.BOTH, expand=True)
 
         ttk.Label(frame, text=prompt).pack(anchor=tk.W, pady=(0, 6))
@@ -785,11 +972,11 @@ class ReasonDialog(tk.Toplevel):
         self.entry.select_range(0, tk.END)
         self.entry.focus_set()
 
-        buttons = ttk.Frame(frame)
+        buttons = ttk.Frame(frame, style="Flat.TFrame")
         buttons.pack(fill=tk.X, pady=(18, 0))
 
         ttk.Button(buttons, text="Cancel", command=self.cancel).pack(side=tk.RIGHT, padx=(6, 0))
-        ttk.Button(buttons, text="Trust", command=self.ok).pack(side=tk.RIGHT)
+        ttk.Button(buttons, text="Trust", command=self.ok, style="Primary.TButton").pack(side=tk.RIGHT)
 
         self.bind("<Return>", lambda _e: self.ok())
         self.bind("<Escape>", lambda _e: self.cancel())
